@@ -3,6 +3,7 @@ import "./globals.css";
 import GlobalParticles from "./components/GlobalParticles";
 import ReminderNotifier from "./components/ReminderNotifier";
 import ThemeToggle from "./components/ThemeToggle";
+import { SpeedInsights } from "@vercel/speed-insights/next";
 
 const cinzel = Cinzel({
   subsets: ["latin"],
@@ -54,6 +55,7 @@ export default function RootLayout({ children }) {
             . All rights reserved.
           </p>
         </footer>
+        <SpeedInsights />
       </body>
     </html>
   );
