@@ -31,28 +31,42 @@ export default function Page() {
     setLoading(true);
     const supabase = getSupabaseBrowserClient();
 
-    const localResult = loginLocalUser({ email, password });
-    if (!localResult.ok) {
-      if (supabase) {
-        const { data, error: signInError } = await supabase.auth.signInWithPassword({
-          email,
-          password,
-        });
+    if (supabase) {
+      const { data, error: signInError } = await supabase.auth.signInWithPassword({
+        email,
+        password,
+      });
 
-        if (signInError) {
-          setLoading(false);
-          setError("Invalid email or password.");
+      if (signInError) {
+        const message = String(signInError.message || "").toLowerCase();
+        setLoading(false);
+
+        if (message.includes("email not confirmed") || message.includes("not confirmed")) {
+          setError("Please verify your email first using the link sent to your inbox.");
           return;
         }
 
-        setCurrentUserEmail(email);
-        ensureLocalProfile(email, {
-          name: data?.user?.user_metadata?.full_name,
-          age: data?.user?.user_metadata?.age,
-          profession: data?.user?.user_metadata?.profession,
-          goals: data?.user?.user_metadata?.goals,
-        });
-      } else {
+        setError("Invalid email or password.");
+        return;
+      }
+
+      if (!data?.user?.email_confirmed_at) {
+        await supabase.auth.signOut();
+        setLoading(false);
+        setError("Please verify your email first using the link sent to your inbox.");
+        return;
+      }
+
+      setCurrentUserEmail(email);
+      ensureLocalProfile(email, {
+        name: data?.user?.user_metadata?.full_name,
+        age: data?.user?.user_metadata?.age,
+        profession: data?.user?.user_metadata?.profession,
+        goals: data?.user?.user_metadata?.goals,
+      });
+    } else {
+      const localResult = loginLocalUser({ email, password });
+      if (!localResult.ok) {
         setLoading(false);
         setError(localResult.message);
         return;

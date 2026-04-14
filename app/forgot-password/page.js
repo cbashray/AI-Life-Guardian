@@ -5,7 +5,7 @@ import Link from "next/link";
 import Script from "next/script";
 import { getSupabaseBrowserClient } from "../../lib/supabaseClient";
 
-const particlesConfig = {
+const buildParticlesConfig = (particleColor) => ({
   particles: {
     number: {
       value: 100,
@@ -15,7 +15,7 @@ const particlesConfig = {
       },
     },
     color: {
-      value: "#00d4ff",
+      value: particleColor,
     },
     shape: {
       type: "circle",
@@ -50,7 +50,7 @@ const particlesConfig = {
     line_linked: {
       enable: true,
       distance: 150,
-      color: "#00d4ff",
+      color: particleColor,
       opacity: 0.6,
       width: 1.5,
     },
@@ -109,7 +109,7 @@ const particlesConfig = {
     },
   },
   retina_detect: true,
-};
+});
 
 export default function ForgotPasswordPage() {
   const [email, setEmail] = useState("");
@@ -117,17 +117,63 @@ export default function ForgotPasswordPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
+  const getParticleColor = () => {
+    if (typeof document === "undefined") {
+      return "#d5dbe3";
+    }
+
+    const activeTheme = document.documentElement.getAttribute("data-theme");
+    return activeTheme === "light" ? "#111111" : "#d5dbe3";
+  };
+
+  const destroyParticles = () => {
+    if (typeof window === "undefined" || !Array.isArray(window.pJSDom)) {
+      return;
+    }
+
+    window.pJSDom.forEach((item) => {
+      item?.pJS?.fn?.vendors?.destroypJS?.();
+    });
+    window.pJSDom = [];
+  };
+
   useEffect(() => {
     if (typeof window !== "undefined" && window.particlesJS) {
-      window.particlesJS("particles-js", particlesConfig);
+      const color = getParticleColor();
+      destroyParticles();
+      window.particlesJS("particles-js", buildParticlesConfig(color));
     }
   }, []);
 
   const initParticles = () => {
     if (window.particlesJS) {
-      window.particlesJS("particles-js", particlesConfig);
+      const color = getParticleColor();
+      destroyParticles();
+      window.particlesJS("particles-js", buildParticlesConfig(color));
     }
   };
+
+  useEffect(() => {
+    if (typeof document === "undefined") {
+      return;
+    }
+
+    const observer = new MutationObserver((mutations) => {
+      const themeChanged = mutations.some(
+        (mutation) => mutation.type === "attributes" && mutation.attributeName === "data-theme",
+      );
+
+      if (themeChanged) {
+        initParticles();
+      }
+    });
+
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+
+    return () => {
+      observer.disconnect();
+    };
+  }, []);
 
   const handleSubmit = async (event) => {
     event.preventDefault();

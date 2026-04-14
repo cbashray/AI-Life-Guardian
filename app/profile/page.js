@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import DashboardNav from "../components/DashboardNav";
-import { getCurrentUserEmail, getProfile, updateProfile } from "../../lib/localData";
+import { deleteLocalAccount, getCurrentUserEmail, getProfile, updateProfile } from "../../lib/localData";
 
 const emptyProfile = {
   name: "",
@@ -80,6 +80,26 @@ export default function ProfilePage() {
     setFeedback("Profile updated successfully.");
   };
 
+  const handleDeleteAccount = () => {
+    if (!email.trim()) {
+      setFeedbackType("error");
+      setFeedback("Unable to delete account. Missing email.");
+      return;
+    }
+
+    const confirmed = window.confirm("Delete your account permanently? This will remove your profile, goals, and reminders.");
+    if (!confirmed) {
+      return;
+    }
+
+    deleteLocalAccount(email);
+    if (typeof document !== "undefined") {
+      document.body.classList.add("route-changing");
+    }
+
+    router.push("/");
+  };
+
   return (
     <main className="dashboard-main">
       <div className="dashboard-bg-shape dashboard-bg-shape-a" />
@@ -139,10 +159,16 @@ export default function ProfilePage() {
               <input value={email} className="dash-input" required disabled />
 
               {editing ? (
-                <button className="login-btn slim-btn" type="submit">
-                  <span>Save Profile</span>
-                  <div className="btn-glow" />
-                </button>
+                <div className="button-row profile-action-row">
+                  <button className="login-btn slim-btn" type="submit">
+                    <span>Save Profile</span>
+                    <div className="btn-glow" />
+                  </button>
+                  <button className="login-btn slim-btn delete-account-btn" type="button" onClick={handleDeleteAccount}>
+                    <span>Delete Account</span>
+                    <div className="btn-glow" />
+                  </button>
+                </div>
               ) : null}
             </form>
 

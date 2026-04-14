@@ -11,10 +11,24 @@ import {
   getCustomReminders,
   getCurrentUserEmail,
   getDailyTips,
+  getStoredDailySuggestions,
+  getStoredDailyTips,
   getGoalSummary,
   getGoals,
   getProfile,
+  getSuggestionHistory,
+  getTipHistory,
+  saveDailySuggestions,
+  saveDailyTips,
 } from "../../lib/localData";
+
+const getTodayDate = () => {
+  const today = new Date();
+  const year = today.getFullYear();
+  const month = String(today.getMonth() + 1).padStart(2, "0");
+  const day = String(today.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+};
 
 export default function DashboardPage() {
   const router = useRouter();
@@ -22,6 +36,8 @@ export default function DashboardPage() {
   const [profile, setProfile] = useState(null);
   const [goals, setGoals] = useState([]);
   const [customReminders, setCustomReminders] = useState([]);
+  const [tips, setTips] = useState(() => getDailyTips());
+  const [dailySuggestions, setDailySuggestions] = useState([]);
   const [toasts, setToasts] = useState([]);
   const reminderIndexRef = useRef(0);
 
@@ -40,10 +56,10 @@ export default function DashboardPage() {
   }, [router]);
 
   const summary = useMemo(() => getGoalSummary(goals), [goals]);
-  const suggestions = useMemo(() => buildSuggestions(profile, goals), [profile, goals]);
+  const fallbackSuggestions = useMemo(() => buildSuggestions(profile, goals), [profile, goals]);
+  const suggestions = dailySuggestions.length ? dailySuggestions : fallbackSuggestions;
   const reminders = useMemo(() => buildReminders(goals, customReminders), [goals, customReminders]);
   const deadlineAlerts = useMemo(() => buildDeadlineAlerts(goals), [goals]);
-  const tips = useMemo(() => getDailyTips(), []);
   const displayName = profile?.name?.trim() || email.split("@")[0] || "there";
 
   const getReminderLevel = (message) => (/due in/i.test(message) ? "warning" : "info");
@@ -78,6 +94,121 @@ export default function DashboardPage() {
       window.clearInterval(intervalId);
     };
   }, [email, reminders, summary.completed]);
+
+  useEffect(() => {
+    if (!email) {
+      return;
+    }
+
+    const today = getTodayDate();
+    const stored = getStoredDailyTips(email);
+
+    if (stored?.date === today && stored?.tips) {
+      setTips(stored.tips);
+      return;
+    }
+
+    let cancelled = false;
+
+    const loadDailyTips = async () => {
+      try {
+        const response = await fetch("/api/daily-tips", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            profile,
+            goals,
+            history: getTipHistory(email),
+          }),
+        });
+
+        if (!response.ok) {
+          return;
+        }
+
+        const payload = await response.json();
+        const nextTips = payload?.tips;
+
+        if (!nextTips || cancelled) {
+          return;
+        }
+
+        const saved = saveDailyTips(email, nextTips);
+        setTips(saved?.tips || nextTips);
+      } catch {
+        if (!cancelled) {
+          setTips(getDailyTips());
+        }
+      }
+    };
+
+    loadDailyTips();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [email, profile, goals]);
+
+  useEffect(() => {
+    if (!email) {
+      return;
+    }
+
+    const today = getTodayDate();
+    const stored = getStoredDailySuggestions(email);
+
+    if (stored?.date === today && stored?.suggestions?.length) {
+      setDailySuggestions(stored.suggestions);
+      return;
+    }
+
+    let cancelled = false;
+
+    const loadDailySuggestions = async () => {
+      try {
+        const response = await fetch("/api/daily-suggestions", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            profile,
+            goals,
+            history: getSuggestionHistory(email),
+          }),
+        });
+
+        if (!response.ok) {
+          if (!cancelled) {
+            setDailySuggestions([]);
+          }
+          return;
+        }
+
+        const payload = await response.json();
+        const nextSuggestions = payload?.suggestions;
+
+        if (!Array.isArray(nextSuggestions) || nextSuggestions.length === 0 || cancelled) {
+          return;
+        }
+
+        const saved = saveDailySuggestions(email, nextSuggestions);
+        setDailySuggestions(saved?.suggestions || nextSuggestions);
+      } catch {
+        if (!cancelled) {
+          setDailySuggestions([]);
+        }
+      }
+    };
+
+    loadDailySuggestions();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [email, profile, goals]);
 
   return (
     <main className="dashboard-main">

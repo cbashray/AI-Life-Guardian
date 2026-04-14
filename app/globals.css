@@ -528,6 +528,7 @@ html[data-theme="light"] .dash-input {
 html[data-theme="light"] .dash-input::placeholder,
 html[data-theme="light"] .input-group label,
 html[data-theme="light"] .remember label,
+html[data-theme="light"] .signup-link,
 html[data-theme="light"] .site-footer a,
 html[data-theme="light"] .signup-link a,
 html[data-theme="light"] .forgot,
@@ -1529,6 +1530,7 @@ html[data-theme="light"] .dashboard-mobile-theme-toggle .theme-toggle--menu.them
   padding: 10px 12px;
   font-size: 16px;
   font-family: var(--font-poppins), sans-serif;
+  position: relative;
 }
 
 .dash-textarea {
@@ -1549,6 +1551,25 @@ html[data-theme="light"] .dashboard-mobile-theme-toggle .theme-toggle--menu.them
 .dash-input[type="date"],
 .dash-input[type="time"] {
   text-align: left;
+}
+
+/* iOS Safari fallback: keep visible date/time affordance even when native picker icon is hidden */
+@supports (-webkit-touch-callout: none) {
+  .dash-input[type="date"],
+  .dash-input[type="time"] {
+    padding-right: 42px;
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    background-size: 16px 16px;
+  }
+
+  .dash-input[type="date"] {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23e8f2ff' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3.5' y='4.5' width='17' height='16' rx='2.5'/%3E%3Cpath d='M8 3.5v3M16 3.5v3M3.5 9.25h17'/%3E%3C/svg%3E");
+  }
+
+  .dash-input[type="time"] {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23e8f2ff' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='8.5'/%3E%3Cpath d='M12 7.5v5l3.25 2'/%3E%3C/svg%3E");
+  }
 }
 
 .dash-input[type="date"] {
@@ -1886,6 +1907,35 @@ html[data-theme="light"] .dashboard-mobile-theme-toggle .theme-toggle--menu.them
   max-width: 180px;
   margin-bottom: 0;
   min-height: 44px;
+}
+
+.profile-action-row {
+  justify-content: space-between;
+}
+
+.profile-action-row .delete-account-btn {
+  margin-left: auto;
+}
+
+.delete-account-btn {
+  border-color: rgba(255, 107, 107, 0.55);
+  color: #ffd4d4;
+}
+
+.delete-account-btn:hover {
+  background: rgba(255, 107, 107, 0.16);
+  box-shadow: 0 0 20px rgba(255, 107, 107, 0.35), inset 0 0 10px rgba(255, 107, 107, 0.22);
+}
+
+.delete-account-btn .btn-glow {
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 107, 107, 0.16),
+    rgba(255, 107, 107, 0.28),
+    rgba(255, 107, 107, 0.16),
+    transparent
+  );
 }
 
 @media (max-width: 1024px) {

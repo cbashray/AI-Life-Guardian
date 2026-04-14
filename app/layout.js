@@ -23,7 +23,7 @@ const rajdhani = Rajdhani({
 });
 
 export const metadata = {
-  title: "Life Guardian",
+  title: "AI Life Guardian",
   description: "Personal growth and goal tracking workspace",
 };
 
