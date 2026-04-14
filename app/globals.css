@@ -875,7 +875,8 @@ html[data-theme="light"] .forgot {
   min-height: 100vh;
   position: relative;
   padding: 28px 16px 40px;
-  overflow: hidden;
+  overflow-x: hidden;
+  overflow-y: visible;
   color: #d8f6ff;
 }
 
@@ -921,6 +922,7 @@ html[data-theme="dark"] .dashboard-bg-shape-b {
 }
 
 .dashboard-shell {
+  width: min(100%, 1120px);
   max-width: 1120px;
   margin: 0 auto;
   position: relative;
@@ -965,7 +967,7 @@ body.route-changing .dashboard-shell {
   color: #d8dee6;
   font-family: var(--font-cinzel), serif;
   letter-spacing: 1px;
-  font-size: 2rem;
+  font-size: clamp(1.75rem, 5vw, 2rem);
   margin: 0 0 4px;
 }
 
@@ -1453,7 +1455,7 @@ html[data-theme="light"] .dashboard-mobile-theme-toggle .theme-toggle--menu.them
 
 .dashboard-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(280px, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 16px;
 }
 
@@ -1476,7 +1478,7 @@ html[data-theme="light"] .dashboard-mobile-theme-toggle .theme-toggle--menu.them
 
 .stats-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(90px, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 10px;
   margin-bottom: 16px;
 }
@@ -1525,6 +1527,7 @@ html[data-theme="light"] .dashboard-mobile-theme-toggle .theme-toggle--menu.them
   background: rgba(0, 0, 0, 0.42);
   color: #ccf7ff;
   padding: 10px 12px;
+  font-size: 16px;
   font-family: var(--font-poppins), sans-serif;
 }
 
@@ -1541,6 +1544,11 @@ html[data-theme="light"] .dashboard-mobile-theme-toggle .theme-toggle--menu.them
   outline: none;
   border-color: #d5dbe3;
   box-shadow: 0 0 0 2px rgba(215, 221, 228, 0.15);
+}
+
+.dash-input[type="date"],
+.dash-input[type="time"] {
+  text-align: left;
 }
 
 .dash-input[type="date"] {
@@ -1622,6 +1630,13 @@ html[data-theme="light"] .dashboard-mobile-theme-toggle .theme-toggle--menu.them
   align-items: center;
   gap: 10px;
   color: #d8f8ff;
+}
+
+.goal-row strong,
+.goal-row small,
+.goal-row span {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .compact-row {
@@ -1940,6 +1955,15 @@ html[data-theme="light"] .dashboard-mobile-theme-toggle .theme-toggle--menu.them
     padding-top: 18px;
     padding-left: 12px;
     padding-right: 12px;
+    padding-bottom: calc(24px + env(safe-area-inset-bottom));
+  }
+
+  .panel-card {
+    padding: 16px;
+  }
+
+  .stats-grid {
+    grid-template-columns: 1fr;
   }
 
   .dashboard-topbar .dashboard-menu {
