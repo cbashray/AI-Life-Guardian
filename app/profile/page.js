@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import DashboardNav from "../components/DashboardNav";
+import { getSupabaseBrowserClient } from "../../lib/supabaseClient";
 import { deleteLocalAccount, getCurrentUserEmail, getProfile, updateProfile } from "../../lib/localData";
 
 const emptyProfile = {
@@ -80,7 +81,7 @@ export default function ProfilePage() {
     setFeedback("Profile updated successfully.");
   };
 
-  const handleDeleteAccount = () => {
+  const handleDeleteAccount = async () => {
     if (!email.trim()) {
       setFeedbackType("error");
       setFeedback("Unable to delete account. Missing email.");
@@ -92,12 +93,57 @@ export default function ProfilePage() {
       return;
     }
 
-    deleteLocalAccount(email);
-    if (typeof document !== "undefined") {
-      document.body.classList.add("route-changing");
+    setFeedbackType("success");
+    setFeedback("Deleting account...");
+
+    const supabase = getSupabaseBrowserClient();
+
+    if (supabase) {
+      const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
+      const accessToken = sessionData?.session?.access_token;
+
+      if (sessionError || !accessToken) {
+        setFeedbackType("error");
+        setFeedback("Please sign in again before deleting your account.");
+        return;
+      }
+
+      try {
+        const response = await fetch("/api/delete-account", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${accessToken}`,
+          },
+        });
+
+        if (!response.ok) {
+          const payload = await response.json().catch(() => ({}));
+          const message = payload?.error || "Unable to delete your account right now.";
+          setFeedbackType("error");
+          setFeedback(message);
+          return;
+        }
+      } catch {
+        setFeedbackType("error");
+        setFeedback("Unable to connect to the server. Please try again.");
+        return;
+      }
+
+      await supabase.auth.signOut();
     }
 
-    router.push("/");
+    deleteLocalAccount(email);
+    setFeedbackType("success");
+    setFeedback("Account deletion Successful");
+
+    setTimeout(() => {
+      if (typeof document !== "undefined") {
+        document.body.classList.add("route-changing");
+      }
+
+      router.push("/");
+    }, 3000);
   };
 
   return (
